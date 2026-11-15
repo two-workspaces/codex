@@ -1,0 +1,10 @@
+
+  Codex cloud box
+  ---------------
+  codex login --device-auth   sign in with ChatGPT (prints a code to enter at the URL it shows)
+                              or set OPENAI_API_KEY in the service variables
+  codex         start Codex in the current directory (try: cd ~/src)
+  cx            same, inside a detachable tmux session (tmux attach -t codex to resume)
+  gh auth login GitHub CLI
+  ~/            persisted on the volume (repos, Codex login, dotfiles survive redeploys)
+
