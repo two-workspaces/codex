@@ -70,6 +70,20 @@ nginx
 # install shows as hundreds of MB. Drop it for the home volume every 15 min.
 ( while sleep 900; do nice -n 19 drop-file-cache /root /tmp || true; done ) &
 
+# Codex's Linux sandbox (bubblewrap) needs user namespaces, which Railway's container
+# runtime refuses ("bwrap: Creating new namespace failed: Permission denied"), so every
+# sandboxed command would fail. The container is the sandbox here: give Codex full
+# access inside it. Written only when there is no config yet, so edits stick.
+mkdir -p /root/.codex
+if [ ! -f /root/.codex/config.toml ]; then
+  cat > /root/.codex/config.toml <<'TOML'
+# Written by the Railway template on first boot. Codex's own sandbox cannot start in
+# Railway's container (no user namespaces), so it runs unsandboxed inside the box.
+sandbox_mode = "danger-full-access"
+approval_policy = "on-request"
+TOML
+fi
+
 # OPENAI_API_KEY set: save it as Codex's login on every boot, so a changed key takes
 # effect. A ChatGPT login done inside the box (tokens in auth.json) wins and is kept.
 if [ -n "${OPENAI_API_KEY:-}" ] && ! grep -q '"tokens"' /root/.codex/auth.json 2>/dev/null; then
