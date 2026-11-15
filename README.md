@@ -46,6 +46,7 @@ Notes and limits:
 
 - You are root. Anything you install outside `/root` disappears on redeploy; anything under `/root` stays. New Codex versions arrive as template updates.
 - 0.5 GB of RAM runs Codex itself; give the service 1 GB or more if Codex builds Node or Python projects.
+- Codex's own command sandbox (bubblewrap) cannot start in Railway's container, so the box writes `sandbox_mode = "danger-full-access"` to `~/.codex/config.toml` on first boot: Codex runs commands directly, and the container is the boundary. Edit that file to change it; it is never overwritten.
 - There is no Docker daemon inside the box.
 - The web terminal password is the whole security model for a root shell. Keep it strong and do not share the URL.
 
