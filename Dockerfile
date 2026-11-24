@@ -1,7 +1,7 @@
 FROM ubuntu:24.04
 
 # upgrade: npm @openai/codex
-ARG CODEX_VERSION=0.169.0
+ARG CODEX_VERSION=0.171.0
 
 ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 PORT=7681
 
