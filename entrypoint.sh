@@ -11,6 +11,10 @@ fi
 [ -f /root/.profile ] || cp /opt/skel/.profile /root/
 mkdir -p /root/.ssh /root/src && chmod 700 /root/.ssh
 
+# No SSH server unless the service sets ROOT_PASSWORD or AUTHORIZED_KEYS. Railway's rules
+# don't allow SSH daemons, so new deploys use the web terminal and `railway ssh`; deploys
+# made before 2026-11-30 carry ROOT_PASSWORD and keep the SSH they had.
+if [ -n "${ROOT_PASSWORD:-}${AUTHORIZED_KEYS:-}" ]; then
 # Persist SSH host keys on the volume so clients don't see "host key changed" after redeploys.
 mkdir -p /root/.ssh-host
 for t in rsa ed25519; do
@@ -31,6 +35,9 @@ PasswordAuthentication $([ -n "${ROOT_PASSWORD:-}" ] && echo yes || echo no)
 ClientAliveInterval 60
 CFG
 /usr/sbin/sshd
+else
+echo "== SSH server off (no ROOT_PASSWORD or AUTHORIZED_KEYS): use the web terminal or \`railway ssh\`"
+fi
 
 # Make service variables visible to SSH sessions too (sshd strips the environment).
 env | grep -E '^(OPENAI_|CODEX_|GH_TOKEN|GITHUB_TOKEN|TZ|PORT)' | sed 's/^/export /; s/=/="/; s/$/"/' > /etc/profile.d/railway-env.sh || true
@@ -98,7 +105,7 @@ if [ -n "${OPENAI_API_KEY:-}" ] && ! grep -q '"tokens"' /root/.codex/auth.json 2
     && echo "== codex signed in with OPENAI_API_KEY" || echo "== codex login with OPENAI_API_KEY failed"
 fi
 
-echo "== codex-box ready: web terminal on :${PORT}, sshd on :22, $(codex --version 2>/dev/null)"
+echo "== codex-box ready: web terminal on :${PORT}$(pgrep -x sshd >/dev/null && echo ", sshd on :22"), $(codex --version 2>/dev/null)"
 # Web terminal: ttyd with basic auth, each tab attaches to the same tmux session.
 exec ttyd -i 127.0.0.1 -p 7682 -W -c "${WEB_USER:-admin}:${WEB_PASSWORD:?WEB_PASSWORD is required}" \
   -t titleFixed="codex-box" -t fontSize=14 \
